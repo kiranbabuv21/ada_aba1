@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./stock_platform.db
+      - DEBUG=True
+      - CORS_ORIGINS=["http://localhost:5173", "http://localhost:3000"]
+      - JWT_SECRET_KEY=super-secret-key-change-in-production-abc123xyz
+    volumes:
+      - ./backend:/app
+      - ml_cache:/app/ml_models
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  ml_cache:
